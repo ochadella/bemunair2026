@@ -1,5 +1,6 @@
 import { env } from '$env/dynamic/private';
 import type { ApiEnvelope, ApiErrorBody } from '$lib/types';
+import { hasSnapshot, snapshotRequest } from './snapshot';
 import {
   error as kitError,
   type Cookies,
@@ -7,6 +8,7 @@ import {
 } from '@sveltejs/kit';
 
 const IS_PRODUCTION = env.NODE_ENV === 'production';
+const USE_SNAPSHOT = hasSnapshot && env.API_SNAPSHOT === '1'; // versi portofolio (Vercel)
 
 export const SESSION_COOKIE = 'bemunair_admin_session';
 
@@ -150,6 +152,12 @@ export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<ApiEnvelope<T>> {
+  if (USE_SNAPSHOT) {
+    const snap = snapshotRequest<T>(path);
+    if (!snap) throw new ApiError('Data tidak ditemukan', 404, 'NOT_FOUND', { path });
+    return snap;
+  }
+
   const headers = new Headers(init.headers);
 
   if (token) {

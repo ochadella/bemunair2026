@@ -1,11 +1,11 @@
-import adapter from '@sveltejs/adapter-node';
+import nodeAdapter from '@sveltejs/adapter-node';
+import vercelAdapter from '@sveltejs/adapter-vercel';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
   kit: {
-    adapter: adapter({
-      out: 'build'
-    })
+    // Di Vercel pakai adapter-vercel, selain itu (Docker/VPS) tetap adapter-node
+    adapter: process.env.VERCEL ? vercelAdapter() : nodeAdapter({ out: 'build' })
   }
 };
 
